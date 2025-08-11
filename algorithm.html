@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Linear System Solver - Algorithms</title>
+  <style>
+    html { scroll-behavior: smooth; }
+    
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #7b88dd 0%, #764ba2 100%);
+  min-height: 100vh;
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+    
+ 
+    .sidebar {
+      width: 200px;
+      background-color: #1a1a2e;
+      color: white;
+      padding: 20px;
+      height: 100vh;
+      position: fixed;
+      top: 70px;
+      left: 0;
+      overflow-y: auto;
+      z-index: 999;
+    }
+
+    .sidebar h2 {
+      font-size: 22px;
+      margin-bottom: 15px;
+      color: #c7d2fe;
+      text-align: center;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      background-color: #0f3460;
+      color: rgb(193, 199, 211);
+      margin-top: 10px;
+      z-index: 1000;
+    }
+
+    .content {
+      margin-left: 270px;
+      padding: 30px;
+      padding-right: 30px;
+      padding-bottom: 100px;
+      flex: 1;
+      margin-top: 100px;
+      z-index: 1;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .algorithm-section {  
+      display: none;
+      max-width: 1000px;
+      width: 100%;
+      font-size: 17px;
+    }
+
+   .algorithm-section.active {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+   
+
+    .section-title {
+      font-size: 28px;
+      margin-bottom: 15px;
+      color: #1a1a2e;
+    }
+
+    .section-content {
+      background-color: rgb(196, 202, 208);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      line-height: 1.6;
+    }
+     /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #0e0d0d;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #fff;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">LinearSolver Pro</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="">Solver</a></li>
+            <li><a href="algorithm.html" class="active">Algorithms</a></li>
+            <li><a href="example.html" >Examples</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#help">Help</a></li>
+        </ul>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</nav>
+
+
+
+  <div class="sidebar">
+    <h2>Algorithm Menu</h2>
+    <select onchange="showSection(this.value)">
+      <option value="welcome">-- Select an Algorithm --</option>
+      <option value="gaussian">Gaussian Elimination</option>
+      <option value="inversion">Matrix Inversion Method</option>
+      <option value="jacobi">Jacobi Method</option>
+      <option value="seidel">Gauss-Seidel Method</option>
+    </select>
+  </div>
+
+  <div class="content">
+    <div class="algorithm-section active" id="welcome" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 80vh;">
+      <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 0 15px rgba(0,0,0,0.1); max-width: 700px; text-align: center;">
+        <h1 style="font-size: 36px; margin-bottom: 20px; color: #1a1a2e;">Welcome to the Linear System Solver</h1>
+        <p style="font-size: 20px; color: #333;">Select an algorithm from the menu to explore how it works, its formulas, use cases, and implementation details.</p>
+      </div>
+    </div>
+
+    <!-- Existing Gaussian Elimination section remains unchanged -->
+
+<!--  Gaussian Elimination section  -->
+    <div id="gaussian" class="algorithm-section">
+      <h2 class="section-title">Gauss Elimination Method</h2>
+      <div class="section-content">
+        <p><strong> Overview:</strong><br>Gauss Elimination is a fundamental method for solving systems of linear equations by transforming the augmented matrix into an upper triangular form, followed by back substitution to find the solution.</p>
+
+        <p><strong> Real-life Applications:</strong><br>
+        Solving systems of equations in engineering and physics<br>
+        Used in computer graphics (transformation matrices)<br>
+        Circuit analysis, structural modeling, economic modeling<br>
+        Forming basis for LU Decomposition, matrix inverse, and more</p>
+
+        <p><strong> Matrix Representation:</strong></p>
+        <pre>
+a₁₁x₁ + a₁₂x₂ + a₁₃x₃ = b₁
+a₂₁x₁ + a₂₂x₂ + a₂₃x₃ = b₂
+a₃₁x₁ + a₃₂x₂ + a₃₃x₃ = b₃
+
+[a₁₁  a₁₂  a₁₃ | b₁]  
+[a₂₁  a₂₂  a₂₃ | b₂]  
+[a₃₁  a₃₂  a₃₃ | b₃]</pre>
+
+        <p><strong> Step-by-Step Algorithm: Basic Gauss Elimination</strong></p>
+        <ol>
+          <li>Form Augmented Matrix: Write the system as an augmented matrix [A | B].</li>
+          <li>Forward Elimination: Eliminate variables below each pivot to make an upper triangular matrix using:<br>Rowₖ = Rowₖ + m × Rowᵢ where m = -aₖᵢ / aᵢᵢ</li>
+          <li>Back Substitution: Solve for variables from the bottom row upward.</li>
+        </ol>
+
+        <p><strong> Example:</strong></p>
+        <pre>
+2x + y + z = 10  
+3x + 2y + 3z = 18  
+x + 4y + 9z = 16
+
+Step 1: 
+        [2 1 1 | 10]  
+        [3 2 3 | 18]  
+        [1 4 9 | 16]
+
+Step 2: Eliminate x
+Row2 = Row2 - (3/2)×Row1
+Row3 = Row3 - (1/2)×Row1
+
+Result:
+[2 1 1 | 10]  
+[0 0.5 1.5 | 3]  
+[0 3.5 8.5 | 11]
+
+Step 3: Eliminate y from Row3
+Row3 = Row3 - 7×Row2
+
+Result:
+[2 1 1 | 10]  
+[0 0.5 1.5 | 3]  
+[0 0 -2 | -10]
+
+Back Substitution:
+z = 5, y = -9, x = 7</pre>
+
+        <p><strong> Pivoting in Gauss Elimination</strong></p>
+        <ul>
+          <li><strong> Why Pivoting?</strong><br>To avoid division by zero or small values which cause numerical instability.</li>
+          <li><strong> Partial Pivoting:</strong> Swap with row having max absolute pivot. Reduces errors and improves stability.</li>
+          <li><strong> Complete Pivoting:</strong> Swap both rows and columns for max pivot. Rarely needed but more stable.</li>
+        </ul>
+
+        <p><strong> Summary Algorithm (with Partial Pivoting):</strong></p>
+        <pre>
+1. Form [A | B]
+2. For k = 1 to n-1:
+   - Find max(|aᵢₖ|), swap rows
+   - For i > k:
+       m = -aᵢₖ / aₖₖ
+       Rowᵢ = Rowᵢ + m × Rowₖ
+3. Back Substitution</pre>
+
+        <p><strong> Advantages:</strong></p>
+        <ul>
+          <li>Works for any square system if A is non-singular</li>
+          <li>Suitable for LU decomposition</li>
+          <li>Partial pivoting improves numerical accuracy</li>
+        </ul>
+
+        <p><strong> Disadvantages:</strong></p>
+        <ul>
+          <li>High computational cost O(n³)</li>
+          <li>Numerically unstable without pivoting</li>
+          <li>Fails for singular or ill-conditioned matrices</li>
+        </ul>
+
+        <p><strong> Limitations:</strong></p>
+        <ul>
+          <li>Inefficient for sparse matrices</li>
+          <li>Fails if pivot = 0 and no row swap is possible</li>
+          <li>Not suitable for symbolic computation with irrational numbers</li>
+        </ul>
+
+      </div>
+    </div>
+  
+
+<!-- metrix-inversion-->
+    <div class="algorithm-section" id="inversion"> 
+      <h2 class="section-title">Matrix Inversion Method</h2>
+      <div class="section-content">
+        <p><strong> Overview:</strong><br>
+        Matrix Inversion Method is used to solve a system of n linear equations with n unknowns by representing it in the matrix form: AX = B, where A is the coefficient matrix, X is the solution vector, and B is the constant vector. If the inverse of matrix A exists, the solution is given by: X = A⁻¹B</p>
+
+        <p><strong> Real-life Applications:</strong><br>
+        Circuit analysis in electrical engineering<br>
+        Structural analysis in civil engineering<br>
+        Economics – solving input-output models<br>
+        Computer graphics – for linear transformations<br>
+        Physics – solving simultaneous linear equations in modeling</p>
+
+        <p><strong> Matrix Representation:</strong><br>
+        A system:<br>
+        a₁₁x₁ + a₁₂x₂ + … + a₁nxₙ = b₁<br>
+        a₂₁x₁ + a₂₂x₂ + … + a₂nxₙ = b₂<br>
+        ...<br>
+        an₁x₁ + an₂x₂ + … + annxₙ = bn<br>
+        <br>Matrix form: AX = B</p>
+
+        <p>Where:<br>
+        A is n×n coefficient matrix<br>
+        X is n×1 solution vector<br>
+        B is n×1 constant vector</p>
+
+        <p><strong>⚙ Step-by-Step Algorithm:</strong></p>
+        <ol>
+          <li>Represent the system as AX = B</li>
+          <li>Compute the determinant of A, i.e., det(A)</li>
+          <li>If det(A) = 0, matrix A is singular, and inverse doesn’t exist</li>
+          <li>If det(A) ≠ 0, proceed to Step 3</li>
+          <li>Compute the cofactor matrix of A</li>
+          <li>Find adjoint of A, which is the transpose of the cofactor matrix: adj(A) = Dᵗ</li>
+          <li>Compute A⁻¹ = adj(A) / det(A)</li>
+          <li>Multiply A⁻¹ by B to get the solution: X = A⁻¹ × B</li>
+        </ol>
+
+        <p><strong> Matrix Inversion Example:</strong></p>
+        <pre>
+3x +  y + 2z =  3  
+2x - 3y -  z = -3  
+ x + 2y +  z =  4  
+
+Write in matrix form AX = B:
+
+A =
+[3   1   2]  
+[2  -3  -1]  
+[1   2   1]
+
+B =
+[ 3 ]  
+[-3 ]  
+[ 4 ]
+
+Find det(A) = 8
+Compute adj(A)
+Find A⁻¹ = adj(A)/det(A)
+Multiply: X = A⁻¹ × B = [1, 2, -1]
+
+So, x = 1, y = 2, z = -1</pre>
+
+        <p><strong> Matrix Format Summary:</strong><br>
+        AX = B<br>
+        To find X: X = A⁻¹B<br>
+        To find A⁻¹: A⁻¹ = adj(A)/det(A)<br>
+        Where adj(A) = transpose of cofactor matrix of A</p>
+
+        <p><strong> Advantages:</strong></p>
+        <ul>
+          <li>Conceptually simple and algebraically elegant</li>
+          <li>Reusable inverse A⁻¹ for different B vectors</li>
+          <li>Useful for theoretical derivations in algebra and analysis</li>
+        </ul>
+
+        <p><strong> Disadvantages:</strong></p>
+        <ul>
+          <li>Not suitable for large systems due to high computational cost</li>
+          <li>Involves O(n³) operations</li>
+          <li>Computing inverse is error-prone with floating-point rounding</li>
+          <li>Fails if det(A) = 0 (matrix is singular)</li>
+          <li>Numerically unstable for ill-conditioned matrices</li>
+        </ul>
+
+        <p><strong> Limitations:</strong></p>
+        <ul>
+          <li>Not memory efficient for large-scale problems</li>
+          <li>Better alternatives for large sparse systems: Gaussian Elimination, LU Decomposition, Iterative Methods</li>
+        </ul>
+      </div>
+    </div>
+
+    <!--jaccobi-->
+        <div class="algorithm-section" id="jacobi">
+      <h2 class="section-title">Jacobi Method</h2>
+      <div class="section-content">
+ <strong>Jacobi’s Method</strong><br><br>
+<strong> Overview:</strong><br>
+Jacobi’s Method is an <strong>iterative technique</strong> used to solve a <strong>system of linear equations</strong>. It starts with initial guesses and refines the solution through repeated updates. It is especially useful when dealing with <strong>large sparse systems</strong> and is simpler to implement than direct methods.<br><br>
+<strong> Real-life Applications:</strong><br>
+- Solving large systems in numerical simulations<br>
+- Finite element method in structural engineering<br>
+- Image reconstruction (e.g., tomography)<br>
+- Heat and fluid flow analysis (computational fluid dynamics)<br>
+- Parallel processing for large sparse systems<br><br>
+<strong> Matrix Representation:</strong><br>
+Given the system:<br>
+a₁₁x₁ + a₁₂x₂ + ... + a₁ₙxₙ = b₁<br>
+a₂₁x₁ + a₂₂x₂ + ... + a₂ₙxₙ = b₂<br>
+...<br>
+aₙ₁x₁ + aₙ₂x₂ + ... + aₙₙxₙ = bₙ<br><br>
+We isolate each variable on the left-hand side:<br>
+x₁ = (1/a₁₁)[b₁ - a₁₂x₂ - a₁₃x₃ - ... - a₁ₙxₙ]<br>
+x₂ = (1/a₂₂)[b₂ - a₂₁x₁ - a₂₃x₃ - ... - a₂ₙxₙ]<br>
+...<br>
+xₙ = (1/aₙₙ)[bₙ - aₙ₁x₁ - aₙ₂x₂ - ... - aₙₙ₋₁xₙ₋₁]<br><br>
+<strong>⚙ Step-by-Step Algorithm:</strong><br>
+1. Input: n, A[n][n], B[n], initial guess X₀, ε, N<br>
+2. Check convergence: A must be diagonally dominant<br>
+3. For k = 0 to N-1:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;xᵢ(k+1) = (1 / aᵢᵢ) × (bᵢ - Σ aᵢⱼ xⱼ(k)), j ≠ i<br>
+4. Compute error = max(|xᵢ(k+1) - xᵢ(k)|)<br>
+5. If error < ε → stop<br>
+6. Output final solution<br><br>
+<strong> Advantages:</strong><br>
+- Easy to implement<br>
+- Parallelizable<br>
+- Suitable for large sparse systems<br><br>
+<strong> Disadvantages:</strong><br>
+- May diverge if convergence condition not met<br>
+- Slower than direct methods<br>
+- Does not use updated values immediately<br><br>
+
+<strong> Limitations:</strong><br>
+- Slower convergence rate compared to Gauss-Seidel.<br>
+- Uses only previous iteration values, not the newly computed ones.<br>
+- Highly dependent on the initial guess — poor guess may lead to divergence.<br>
+- Not suitable for real-time solutions of large systems due to slow convergence.<br>
+
+    </div>
+    </div>
+    
+  <!--seidal-->
+      <div class="algorithm-section" id="seidel">
+      <h2 class="section-title">Gauss-Seidel Method</h2>
+      <div class="section-content">
+         <strong>Gauss-Seidel Method</strong><br><br>
+        <strong> Overview:</strong><br>
+        Gauss-Seidel Method is an <strong>iterative method</strong> used to solve a system of linear equations. It is an <strong>improved version of the Jacobi Method</strong>. Unlike Jacobi, this method <strong>immediately uses newly updated values</strong> during the iteration process, which leads to <strong>faster convergence</strong>.<br><br>
+        <strong> Key Difference from Jacobi Method:</strong><br>
+        <table border="1" cellpadding="8">
+          <tr><th>Aspect</th><th>Jacobi</th><th>Gauss-Seidel</th></tr>
+          <tr><td>Update Rule</td><td>Uses old values only</td><td>Uses updated values instantly</td></tr>
+          <tr><td>Convergence Speed</td><td>Slower</td><td>Faster</td></tr>
+          <tr><td>Parallelization</td><td>Easier</td><td>Harder</td></tr>
+        </table><br>
+        <strong> Matrix Representation:</strong><br>
+        Given a system of linear equations:<br>
+        a₁₁x₁ + a₁₂x₂ + ... + a₁ₙxₙ = b₁<br>
+        a₂₁x₁ + a₂₂x₂ + ... + a₂ₙxₙ = b₂<br>
+        ...<br>
+        aₙ₁x₁ + aₙ₂x₂ + ... + aₙₙxₙ = bₙ<br><br>
+        We isolate each variable:<br>
+        xᵢ = (1 / aᵢᵢ) × (bᵢ - Σ [aᵢⱼ × xⱼ])   for j ≠ i<br><br>
+        But in <strong>Gauss-Seidel</strong>, while computing xᵢ(k+1), we use:<br>
+        - Already updated values x₁(k+1), ..., xᵢ₋₁(k+1)<br>
+        - Old values xᵢ₊₁(k), ..., xₙ(k)<br><br>
+        <strong>⚙ Step-by-Step Algorithm:</strong><br>
+        1. Input n, A[n][n], B[n], initial guess X₀, ε, N<br>
+        2. Check if A is diagonally dominant<br>
+        3. Iterate for k = 0 to N-1:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;xᵢ(k+1) = (1 / aᵢᵢ) × (bᵢ - Σ aᵢⱼ xⱼ(k+1) for j < i - Σ aᵢⱼ xⱼ(k) for j > i)<br>
+        4. Compute error = max(|xᵢ(k+1) - xᵢ(k)|)<br>
+        5. If error < ε, stop<br>
+        6. Output final solution<br><br>
+        <strong> Advantages:</strong><br>
+        - Faster than Jacobi<br>
+        - More accurate in fewer iterations<br>
+        - Good for diagonally dominant or SPD matrices<br><br>
+        <strong> Disadvantages:</strong><br>
+        - Not parallelizable easily<br>
+        - Errors can accumulate<br>
+        - May not converge for all matrices<br><br>
+
+         <strong> Limitation:</strong><br>
+        - Converges only if the system is diagonally dominant or well-conditioned.<br>
+        - May diverge for some systems if initial guess is not suitable.<br>
+        - More sensitive to round-off errors due to use of updated values during iteration.<br>
+        - Not ideal for very large or sparse systems without further enhancements.<br><br>
+       
+      </div>
+    </div>
+
+  </div>
+  
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.algorithm-section').forEach(section => {
+        section.classList.remove('active');
+        section.style.display = 'none';
+      });
+      const target = document.getElementById(id);
+      if (target) {
+        target.classList.add('active');
+        target.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

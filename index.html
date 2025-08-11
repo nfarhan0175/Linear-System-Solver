@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear System Solver</title>
+    <link rel="stylesheet" href="main.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">LinearSolver Pro</div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Solver</a></li>
+                 <li><a href="algorithm.html">Algorithms</a></li>
+                <li><a href="example.html">Examples</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#help">Help</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>Linear System Solver</h1>
+            <p class="subtitle">Interactive visualization of linear equation solving methods with complete algorithms</p>
+        </header>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2><span class="icon">⚙</span>System Configuration</h2>
+                
+                <div class="form-group">
+                    <label>Matrix Size:</label>
+                    <div class="size-selector">
+                        <button class="size-btn active" onclick="setMatrixSize(2)">2×2</button>
+                        <button class="size-btn" onclick="setMatrixSize(3)">3×3</button>
+                        <button class="size-btn" onclick="setMatrixSize(4)">4×4</button>
+                        <button class="size-btn" onclick="setMatrixSize(5)">5×5</button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('manual')">Manual Input</div>
+                    <div class="tab " onclick="switchTab('examples')">Examples</div>
+                    <div class="tab " onclick="switchTab('random')">Random</div>
+                </div>
+
+                <div class="tab-content active" id="manual">
+                    <div class="form-group">
+                        <label>Coefficient Matrix [A]:</label>
+                        <div class="matrix-input" id="matrixA">
+                            <!-- Matrix inputs will be generated here -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Constants Vector {b}:</label>
+                        <div class="matrix-input" id="vectorB">
+                            <!-- Vector inputs will be generated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="examples">
+                    <div class="form-group">
+                        <label>Select Example:</label>
+                        <select id="exampleSelect">
+                            <option value="simple">Simple System</option>
+                            <option value="diagonally_dominant">Diagonally Dominant</option>
+                            <option value="symmetric">Symmetric Matrix</option>
+                            <option value="ill_conditioned">Ill-conditioned</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="loadExample()" style="margin-top: 10px;">Load Example</button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="random">
+                    <div class="form-group">
+                        <label>Matrix Properties:</label>
+                        <select id="randomType">
+                            <option value="general">General Matrix</option>
+                            <option value="symmetric">Symmetric</option>
+                            <option value="diagonally_dominant">Diagonally Dominant</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="generateRandom()" style="margin-top: 10px;">Generate Random</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-success" onclick="validateSystem()">Validate System</button>
+                    <button class="btn btn-danger" onclick="clearSystem()">Clear All</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2><span class="icon">🎯</span>Solution Methods</h2>
+                
+                <div class="method-selector">
+                    <div class="method-card active tooltip" data-method="gaussian">
+                        <h3>Gaussian Elimination</h3>
+                        <p>Direct method using row operations</p>
+                        <span class="tooltiptext">Transforms the system to upper triangular form through row operations</span>
+                    </div>
+                    <div class="method-card tooltip" data-method="matrix_inversion">
+                        <h3>Matrix Inversion</h3>
+                        <p>Solve using A⁻¹b</p>
+                        <span class="tooltiptext">Finds the inverse of matrix A and multiplies by vector b</span>
+                    </div>
+                    <div class="method-card tooltip" data-method="jacobi">
+                        <h3>Jacobi Method</h3>
+                        <p>Iterative method</p>
+                        <span class="tooltiptext">Iterative method suitable for diagonally dominant matrices</span>
+                    </div>
+                    <div class="method-card tooltip" data-method="gauss_seidel">
+                        <h3>Gauss-Seidel</h3>
+                        <p>Improved iterative method</p>
+                        <span class="tooltiptext">Uses updated values immediately, faster convergence than Jacobi</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Convergence Tolerance:</label>
+                    <input type="number" id="tolerance" value="1e-6" step="1e-6" min="1e-10">
+                </div>
+
+                <div class="form-group">
+                    <label>Maximum Iterations:</label>
+                    <input type="number" id="maxIterations" value="100" min="1" max="1000">
+                </div>
+
+                <div class="form-group">
+                    <label>Visualization Speed:</label>
+                    <input type="range" id="speed" min="1" max="10" value="5">
+                    <span id="speedValue">5</span>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn" id="solveBtn" onclick="startSolving()">Start Solving</button>
+                    <button class="btn btn-secondary" onclick="compareMethodsModal()">Compare Methods</button>
+                
+                </div>
+            </div>
+        </div>
+
+        <div class="visualization-area">
+            <h2><span class="icon">📊</span>Visualization & Results</h2>
+            
+            <div class="controls">
+                <button class="btn btn-secondary" id="pauseBtn" onclick="pauseVisualization()">⏸ Pause</button>
+                <button class="btn btn-secondary" onclick="stepForward()">⏭ Step</button>
+                <button class="btn btn-secondary" onclick="resetVisualization()">🔄 Reset</button>
+                <button class="btn btn-secondary" onclick="exportResults()">💾 Export</button>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="results-panel">
+                <div class="result-card">
+                    <h3>Current Step</h3>
+                    <div id="currentStep">Ready to solve...</div>
+                </div>
+                <div class="result-card">
+                    <h3>Iteration Count</h3>
+                    <div id="iterationCount">0</div>
+                </div>
+                <div class="result-card">
+                    <h3>Current Error</h3>
+                    <div id="currentError">N/A</div>
+                </div>
+                <div class="result-card">
+                    <h3>Convergence Status</h3>
+                    <div id="convergenceStatus">Not started</div>
+                </div>
+            </div>
+
+            <div class="step-display" id="stepDisplay">
+System visualization will appear here...
+
+Matrix [A] and Vector {b} will be displayed with step-by-step transformations.
+            </div>
+
+            <div class="results-panel">
+                <div class="result-card">
+                    <h3>Solution Vector {x}</h3>
+                    <div id="solutionVector">Solutions will appear here...</div>
+                </div>
+                <div class="result-card">
+                    <h3>Verification</h3>
+                    <div id="verification">Verification results will appear here...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Method Comparison Modal -->
+    <div id="comparisonModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeComparisonModal()">&times;</span>
+            <h2>Method Comparison Analysis</h2>
+            <p>Comparison of all linear system solving methods for the current system</p>
+            
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h3>Time Complexity</h3>
+                    <div class="chart-container">
+                        <canvas id="timeComplexityChart"></canvas>
+                    </div>
+                </div>
+                <div class="comparison-card">
+                    <h3>Space Complexity</h3>
+                    <div class="chart-container">
+                        <canvas id="spaceComplexityChart"></canvas>
+                    </div>
+                </div>
+                <div class="comparison-card">
+                    <h3>Iterations Required</h3>
+                    <div class="chart-container">
+                        <canvas id="iterationsChart"></canvas>
+                    </div>
+                </div>
+                <div class="comparison-card">
+                    <h3>Accuracy Comparison</h3>
+                    <div class="chart-container">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="comparisonResults" style="margin-top: 2rem;"></div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+    </script>
+</body>
+</html>

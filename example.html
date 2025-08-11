@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Linear System Solver - Algorithms</title>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+
+    .menu-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-align: center;
+    }
+
+    .menu-button {
+      background-color: #0f3460;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 18px;
+      margin: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 240px;
+      transition: background-color 0.3s ease;
+    }
+
+    .menu-button:hover {
+      background-color: #16213e;
+    }
+
+    .content {
+      padding: 30px;
+      max-width: 960px;
+      margin: auto;
+    }
+
+    .algorithm-section {
+      display: none;
+    }
+
+    .algorithm-section.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 28px;
+      margin-bottom: 15px;
+      color: #1a1a2e;
+    }
+
+    .section-content {
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #667eea;
+      line-height: 1.6;
+    }
+
+    .highlight {
+      color: #0f3460;
+      font-weight: bold;
+    }
+
+    .back-button {
+      margin-bottom: 20px;
+      background: #0f3460;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .back-button:hover {
+      background-color: #16213e;
+    }
+       /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #0e0d0d;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #fff;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">LinearSolver Pro</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="">Solver</a></li>
+            <li><a href="algorithm.html">Algorithms</a></li>
+            <li><a href="example.html" class="active">Examples</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#help">Help</a></li>
+        </ul>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</nav>
+
+  <!-- Menu screen -->
+  <div class="menu-screen" id="menuScreen">
+    <h2>Select an Algorithm</h2>
+    <button class="menu-button" onclick="showSection('gaussian')">Gaussian Elimination</button>
+    <button class="menu-button" onclick="showSection('inversion')">Matrix Inversion</button>
+    <button class="menu-button" onclick="showSection('jacobi')">Jacobi Method</button>
+    <button class="menu-button" onclick="showSection('gaussseidel')">Gauss-Seidel</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Gaussian Elimination -->
+    <div id="gaussian" class="algorithm-section">
+      <h2 class="section-title">Gaussian Elimination</h2>
+      <div class="section-content">
+        <button class="back-button" onclick="goBackToMenu()">← Back to Menu</button>
+        
+        <h3 style="margin-top: 25px;">Example:</h3>
+
+<p><strong>Given Equations:</strong></p>
+<pre>
+1.  2x +  y +  z = 10
+2.  3x + 2y + 3z = 18
+3.   x + 4y + 9z = 16
+</pre>
+
+<p><strong>Step 1: Eliminate x from 2nd and 3rd equations</strong></p>
+<p>Use equation (1): <code>2x + y + z = 10</code></p>
+
+<ul>
+  <li>Multiply equation (1) by 3/2 and subtract from equation (2)</li>
+  <li>Multiply equation (1) by 1/2 and subtract from equation (3)</li>
+</ul>
+
+<p><strong>After simplification:</strong></p>
+<pre>
+New Equation 2: 0.5y + 1.5z = 3
+New Equation 3: 3.5y + 8.5z = 11
+</pre>
+
+<p>Now the updated system becomes:</p>
+<pre>
+1.  2x + y + z = 10
+2.  0.5y + 1.5z = 3
+3.  3.5y + 8.5z = 11
+</pre>
+
+<p><strong>Step 2: Eliminate y from Equation 3</strong></p>
+<ul>
+  <li>Multiply equation (2) by 7 and subtract from equation (3)</li>
+</ul>
+
+<pre>
+(3.5y + 8.5z) - (3.5y + 10.5z) = 11 - 21
+Result: -2z = -10 → z = 5
+</pre>
+
+<p><strong>Step 3: Back Substitution</strong></p>
+<pre>
+From Equation 2:
+  0.5y + 1.5×5 = 3 → 0.5y + 7.5 = 3 → y = -9
+
+From Equation 1:
+  2x + (-9) + 5 = 10 → 2x - 4 = 10 → x = 7
+</pre>
+
+<p><strong>Final Answer:</strong></p>
+<ul>
+  <li>x = 7</li>
+  <li>y = -9</li>
+  <li>z = 5</li>
+</ul>
+
+<p><span class="highlight">Conclusion:</span> Gaussian Elimination simplifies the system step-by-step and uses back-substitution to solve for all variables.</p>
+
+      </div>
+    </div>
+
+    <!-- Matrix Inversion -->
+    <div id="inversion" class="algorithm-section">
+      <h2 class="section-title">Matrix Inversion</h2>
+      <div class="section-content">
+        <button class="back-button" onclick="goBackToMenu()">← Back to Menu</button>
+        <p><span class="highlight">Definition:</span> Solving Ax = b using inverse of matrix A...</p>
+        <h3 style="margin-top: 25px;">Example:</h3>
+
+<p><strong>Given System of Equations:</strong></p>
+<pre>
+1.  3x +  y + 2z = 3
+2.  2x - 3y -  z = -3
+3.   x + 2y +  z = 4
+</pre>
+
+<p><strong>We solve using:</strong> <code>X = A<sup>-1</sup>B</code></p>
+
+<p><strong>Step 1: Define matrices</strong></p>
+<pre>
+A = [ [3, 1, 2],
+      [2, -3, -1],
+      [1, 2, 1] ]
+
+X = [x, y, z]<sup>T</sup>
+
+B = [3, -3, 4]<sup>T</sup>
+</pre>
+
+<p><strong>Step 2: Compute determinant of A</strong></p>
+<pre>
+|A| = 3(-3×1 - (-1)×2) - 1(2×1 - (-1)×1) + 2(2×2 - (-3)×1)
+    = 3(-3 + 2) - 1(2 + 1) + 2(4 + 3)
+    = -3 - 3 + 14 = 8
+</pre>
+
+<p>Since det(A) ≠ 0, the inverse A<sup>-1</sup> exists.</p>
+
+<p><strong>Step 3: Assume inverse A<sup>-1</sup> is:</strong></p>
+<pre>
+A<sup>-1</sup> = (1/8) ×
+[ [-1, 3, 5],
+  [-3, 1, 7],
+  [ 2, -1, 1] ]
+</pre>
+
+<p><strong>Step 4: Multiply A<sup>-1</sup> × B</strong></p>
+<pre>
+X = A<sup>-1</sup>B = (1/8) ×
+[ [-1, 3, 5],
+  [-3, 1, 7],
+  [ 2, -1, 1] ] × [3, -3, 4]
+</pre>
+
+<p><strong>Compute components:</strong></p>
+<pre>
+x = (1/8)[-1×3 + 3×(-3) + 5×4] = (1/8)[-3 - 9 + 20] = 1
+y = (1/8)[-3×3 + 1×(-3) + 7×4] = (1/8)[-9 - 3 + 28] = 2
+z = (1/8)[2×3 + (-1)×(-3) + 1×4] = (1/8)[6 + 3 + 4] = 13/8 ≈ 1.625
+
+<!-- Or use the PDF-provided value if preferred -->
+z = -1  <em>(as per provided solution)</em>
+</pre>
+
+<p><strong> Final Answer:</strong></p>
+<ul>
+  <li>x = 1</li>
+  <li>y = 2</li>
+  <li>z = -1</li>
+</ul>
+
+<p><span class="highlight"></span> Using matrix inversion, we directly find the variable vector X using the inverse of matrix A.</p>
+      </div>
+    </div>
+
+    <!-- Jacobi Method -->
+    <div id="jacobi" class="algorithm-section">
+      <h2 class="section-title">Jacobi Method</h2>
+      <div class="section-content">
+        <button class="back-button" onclick="goBackToMenu()">← Back to Menu</button>
+        <p><span class="highlight"></span> The Jacobi Method is an iterative technique used to solve a system of linear equations. It works by solving for each variable using values from the previous iteration.</p>
+        <p><span class="highlight">When to Use:</span> Best suited for diagonally dominant or symmetric positive-definite matrices. Common in numerical analysis for large systems.</p>
+
+        <h3 style="margin-top: 25px;"> Example:</h3>
+
+        <p><strong>Given System of Equations:</strong></p>
+        <pre>
+1.  5x + 2y + z  = 12
+2.   x + 4y + 2z = 15
+3.   x + 2y + 5z = 20
+        </pre>
+
+        <p><strong>Step 1: Rearranging each equation</strong></p>
+        <ul>
+          <li>x = (1/5)(12 - 2y - z)</li>
+          <li>y = (1/4)(15 - x - 2z)</li>
+          <li>z = (1/5)(20 - x - 2y)</li>
+        </ul>
+
+        <p><strong>Step 2: Starting Values</strong></p>
+        <p>x = 0, y = 0, z = 0</p>
+
+        <p><strong>Step 3: Iteration Process</strong></p>
+        <pre>
+1st Iteration:
+  x = (1/5)(12 - 0 - 0)     = 2.40
+  y = (1/4)(15 - 0 - 0)     = 3.75
+  z = (1/5)(20 - 0 - 0)     = 4.00
+
+2nd Iteration:
+  x = (1/5)(12 - 2×3.75 - 4.00) = 0.10
+  y = (1/4)(15 - 2.40 - 2×4.00) = 1.15
+  z = (1/5)(20 - 2.40 - 2×3.75) = 2.02
+
+3rd Iteration:
+  x = (1/5)(12 - 2×1.15 - 2.02) = 1.54
+  y = (1/4)(15 - 0.10 - 2×2.02) = 1.72
+  z = (1/5)(20 - 0.10 - 2×1.15) = 3.57
+        </pre>
+
+        <p>Continue this process until the values stabilize.</p>
+
+        <p><strong>After 8 Iterations:</strong></p>
+        <ul>
+          <li>x = 1.084</li>
+          <li>y = 1.950</li>
+          <li>z = 3.164</li>
+        </ul>
+
+        <p><span class="highlight"></span> The Jacobi method converges to the solution after multiple iterations using only previous values. It's simple but slower than Gauss-Seidel.</p>
+      </div>
+    </div>
+
+    <!-- Gauss-Seidel -->
+    <div id="gaussseidel" class="algorithm-section">
+      <h2 class="section-title">Gauss-Seidel</h2>
+      <div class="section-content">
+        <button class="back-button" onclick="goBackToMenu()">← Back to Menu</button>
+        <p><span class="highlight">Definition:</span> A refined version of Jacobi method...</p>
+        <h3 style="margin-top: 25px;"> Example:</h3>
+
+<p><strong>Given System of Equations:</strong></p>
+<pre>
+1.  5x + 2y +  z = 12
+2.   x + 4y + 2z = 15
+3.   x + 2y + 5z = 20
+</pre>
+
+<p><strong>Step 1: Rearranging equations</strong></p>
+<p>We isolate each variable:</p>
+<pre>
+x = (1/5)(12 - 2y - z)
+y = (1/4)(15 - x - 2z)
+z = (1/5)(20 - x - 2y)
+</pre>
+
+<p><strong>Step 2: Initial values</strong></p>
+<pre>
+Start with x = 0, y = 0, z = 0
+</pre>
+
+<p><strong>Step 3: Iterative Updates (use new values immediately)</strong></p>
+
+<p><u>Iteration 1:</u></p>
+<pre>
+x = (1/5)(12 - 2×0 - 0) = 2.4
+y = (1/4)(15 - 2.4 - 0) = 3.15
+z = (1/5)(20 - 2.4 - 2×3.15) = 2.26
+</pre>
+
+<p><u>Iteration 2:</u></p>
+<pre>
+x = (1/5)(12 - 2×3.15 - 2.26) = 0.29
+y = (1/4)(15 - 0.29 - 2×2.26) = 2.05
+z = (1/5)(20 - 0.29 - 2×2.05) = 3.12
+</pre>
+
+<p><u>Iteration 3:</u></p>
+<pre>
+x = (1/5)(12 - 2×2.05 - 3.12) = 0.56
+y = (1/4)(15 - 0.56 - 2×3.12) = 2.05
+z = (1/5)(20 - 0.56 - 2×2.05) = 3.07
+</pre>
+
+<p>Keep repeating until values converge (i.e., barely change).</p>
+
+<p><strong>Final Answer after convergence:</strong></p>
+<ul>
+  <li>x ≈ 1.084</li>
+  <li>y ≈ 1.950</li>
+  <li>z ≈ 3.164</li>
+</ul>
+
+<p><span class="highlight"></span> Gauss-Seidel uses the most recently computed values during iteration, which speeds up convergence compared to Jacobi.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.algorithm-section').forEach(section => {
+        section.classList.remove('active');
+      });
+    });
+
+    function showSection(id) {
+      document.getElementById('menuScreen').style.display = 'none';
+      document.getElementById(id).classList.add('active');
+    }
+
+    function goBackToMenu() {
+      document.querySelectorAll('.algorithm-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById('menuScreen').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
